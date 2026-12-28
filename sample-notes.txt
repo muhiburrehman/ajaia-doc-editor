@@ -1,0 +1,12 @@
+Meeting Notes
+
+Project: Collaborative Document Editor
+Owner: Muhib Ur Rehman
+
+Agenda
+- Document creation and editing
+- File upload and sharing
+- Persistence after refresh
+- Walkthrough video and submission
+
+Next steps: deploy the app, record the video, submit before the timer ends.
