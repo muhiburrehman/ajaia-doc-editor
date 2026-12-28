@@ -134,7 +134,7 @@ function render(force=false){
  $("title").disabled=disabled;$("editor").contentEditable=String(!disabled);
  $("shareBtn").disabled=disabled||doc.ownerId!==state.currentUserId;
  $("deleteBtn").disabled=disabled||doc.ownerId!==state.currentUserId;
- if(!doc){$("title").value="";$("editor").innerHTML="";$("accessBadge").textContent="No access";return}
+ if(!doc){$("title").value="";$("editor").innerHTML="";$("accessBadge").textContent="No access";$("accessBadge").className="badge";$("accessList").innerHTML="";$("shareUser").innerHTML='<option value="">No document selected</option>';$("shareHint").textContent="No document available for this user.";$("shareMsg").textContent="";return}
  if(force||document.activeElement!==$("title"))$("title").value=doc.title;
  if(force||document.activeElement!==$("editor"))$("editor").innerHTML=doc.content;
  $("accessBadge").textContent=doc.ownerId===state.currentUserId?"Owner":"Shared";
