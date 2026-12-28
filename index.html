@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ajaia Docs — Collaborative Editor</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f6f7fb;color:#172033}
+header{height:64px;background:linear-gradient(90deg,#fff,#eef2ff);border-bottom:1px solid #dbe2f5;display:flex;align-items:center;gap:16px;padding:0 22px;position:sticky;top:0;z-index:5;box-shadow:0 2px 14px rgba(79,70,229,.07)}
+.logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#4f46e5,#06b6d4);color:#fff;display:grid;place-items:center;font-weight:800;box-shadow:0 6px 16px rgba(79,70,229,.28)}
+h1{font-size:19px;margin:0;color:#1e1b4b}.sub{font-size:12px;color:#667085}
+.spacer{flex:1}select,button,input{font:inherit}select,input[type=text]{padding:9px 11px;border:1px solid #cfd6e4;border-radius:9px;background:#fff;transition:border-color .15s,box-shadow .15s}
+select:focus,input[type=text]:focus{outline:0;border-color:#4f46e5;box-shadow:0 0 0 3px #e0e7ff}
+.signedin{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #dbe2f5;border-radius:999px;padding:5px 6px 5px 12px;box-shadow:0 4px 14px rgba(79,70,229,.08)}
+.signedin .avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#4f46e5,#06b6d4);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800}
+.signedin .who{line-height:1.15}.signedin .who small{display:block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#6366f1;font-weight:750}
+.signedin select{border:0;background:#eef2ff;color:#312e81;font-weight:700;border-radius:999px;padding:8px 30px 8px 12px;cursor:pointer}
+.signedin select:hover{background:#e0e7ff}
+button{border:0;border-radius:9px;padding:9px 14px;background:#4f46e5;color:#fff;font-weight:650;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s,transform .08s,border-color .15s}
+button:hover{background:#4338ca;box-shadow:0 6px 16px rgba(79,70,229,.28)}
+button:active{background:#3730a3;transform:translateY(1px) scale(.98);box-shadow:0 2px 8px rgba(79,70,229,.25)}
+button:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;transform:none}
+button.secondary{background:#eef0ff;color:#3730a3;border:1px solid #c7d2fe}
+button.secondary:hover{background:#4f46e5;color:#fff;border-color:#4f46e5}
+button.secondary:active{background:#3730a3;color:#fff}
+button.ghost{background:#fff;color:#344054;border:1px solid #d0d5dd}button.ghost:hover{background:#eef2ff;color:#3730a3;border-color:#a5b4fc}
+button.danger{background:#fff;color:#be123c;border:1px solid #fecdd3}
+button.danger:hover{background:#ffe4e6;color:#9f1239;border-color:#fda4af;box-shadow:0 6px 16px rgba(225,29,72,.16)}
+button.danger:active{background:#fecdd3;color:#881337;transform:translateY(1px) scale(.98)}
+main{display:grid;grid-template-columns:320px 1fr;min-height:calc(100vh - 64px)}
+aside{background:linear-gradient(180deg,#fbfcff,#f3f5ff);border-right:1px solid #dbe2f5;padding:18px;overflow:auto}
+.sidehead{display:flex;justify-content:space-between;align-items:center}.sidehead h2{margin:0;color:#1e1b4b;font-size:19px}
+aside hr{border:0;border-top:1px solid #dbe2f5;margin:20px 0}aside h3{color:#312e81;margin:0 0 6px}
+.doc{padding:13px 13px 13px 16px;border:1px solid #e0e7ff;border-left:4px solid transparent;border-radius:12px;margin:10px 0;cursor:pointer;background:#fff;transition:border-color .15s,box-shadow .15s,transform .1s}
+.doc:hover{border-color:#a5b4fc;box-shadow:0 8px 20px rgba(79,70,229,.12);transform:translateY(-1px)}
+.doc:active{transform:translateY(0) scale(.99)}
+.doc.active{border-color:#4f46e5;border-left-color:#4f46e5;background:#eef2ff;box-shadow:0 0 0 3px #e0e7ff}
+.doc b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#1e293b}.meta{font-size:12px;color:#667085;margin-top:5px}.badge{display:inline-block;padding:2px 7px;border-radius:999px;background:#ecfeff;color:#155e75;font-size:11px;font-weight:700}.badge.owner{background:#e0e7ff;color:#3730a3}
+input[type=file]{width:100%;padding:10px;border:1.5px dashed #a5b4fc;border-radius:12px;background:#fff;color:#475569;font-size:13px;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+input[type=file]:hover{border-color:#4f46e5;background:#eef2ff;box-shadow:0 6px 16px rgba(79,70,229,.12)}
+input[type=file]::file-selector-button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:8px 13px;margin-right:10px;background:#4f46e5;color:#fff;cursor:pointer;transition:background .15s,transform .08s}
+input[type=file]::file-selector-button:hover{background:#4338ca}
+input[type=file]::file-selector-button:active{background:#3730a3;transform:scale(.97)}
+section{padding:24px;min-width:0}.card{max-width:980px;margin:auto;background:#fff;border:1px solid #e4e7f0;border-radius:16px;box-shadow:0 12px 35px rgba(16,24,40,.07);overflow:hidden}
+.titlebar{padding:18px 22px;border-bottom:1px solid #edf0f5;display:flex;gap:12px;align-items:center}#title{font-size:24px;font-weight:750;border:0;outline:0;flex:1;min-width:0}
+.toolbar{display:flex;flex-wrap:wrap;gap:7px;padding:11px 18px;background:#fbfcff;border-bottom:1px solid #edf0f5}.toolbar button{background:#fff;color:#1d2939;border:1px solid #d0d5dd;padding:7px 10px}
+.toolbar button:hover{background:#4f46e5;color:#fff;border-color:#4f46e5}.toolbar button:active{background:#3730a3;color:#fff}
+#editor{min-height:520px;padding:30px 42px;outline:0;line-height:1.75;font-size:17px}#editor:empty:before{content:"Start writing…";color:#98a2b3}
+.panel{max-width:980px;margin:16px auto;background:#fff;border:1px solid #e4e7f0;border-radius:14px;padding:16px 18px}.panel h3{color:#312e81;margin-top:0}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.muted{color:#667085;font-size:13px}.status{font-size:13px;color:#027a48;font-weight:650}.error{color:#b42318;font-size:13px;font-weight:650}
+#actionMsg{display:inline-flex;gap:8px;flex-wrap:wrap;align-items:center}
+#actionMsg a{color:#3730a3;font-weight:750;text-decoration:underline;text-underline-offset:2px}
+#actionMsg a:hover{color:#1e1b4b}
+#actionMsg button{padding:5px 10px;font-size:12px;border-radius:7px}
+@media(max-width:820px){main{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid #e4e7f0}#editor{padding:22px}header{height:auto;padding:12px;flex-wrap:wrap}}
+</style></head><body>
+<header><div class="logo">A</div><div><h1>Ajaia Docs</h1><div class="sub">Collaborative document editor</div></div><div class="spacer"></div>
+<div class="signedin"><span class="avatar" aria-hidden="true">MR</span><span class="who"><small>Signed in as</small></span><select id="userSelect" aria-label="Current user"></select></div></header>
+<main>
+<aside><div class="sidehead"><h2>Documents</h2><button id="newDoc">+ New</button></div>
+<p class="muted">You see documents you own and documents shared with you.</p><div id="docList"></div>
+<hr><h3>Import file</h3><p class="muted">Import a .txt or .md file (max 1 MB) as a new document.</p>
+<input id="fileInput" type="file" accept=".txt,.md,text/plain,text/markdown"><p id="importMsg" class="error"></p></aside>
+<section>
+<div class="card"><div class="titlebar"><input id="title" aria-label="Document title" maxlength="120"><span id="accessBadge" class="badge owner"></span><span id="saveStatus" class="status">Saved</span></div>
+<div class="toolbar" aria-label="Formatting toolbar">
+<button data-cmd="bold"><b>B</b></button><button data-cmd="italic"><i>I</i></button><button data-cmd="underline"><u>U</u></button>
+<button data-block="h1">H1</button><button data-block="h2">H2</button><button data-block="p">Paragraph</button>
+<button data-cmd="insertUnorderedList">• List</button><button data-cmd="insertOrderedList">1. List</button>
+<button data-cmd="undo">Undo</button><button data-cmd="redo">Redo</button>
+</div><div id="editor" contenteditable="true" aria-label="Document editor"></div></div>
+
+<div class="panel"><h3>Share document</h3><p class="muted" id="shareHint"></p>
+<div class="row"><select id="shareUser"></select><button id="shareBtn">Grant access</button><span id="shareMsg" class="status"></span></div>
+<p class="muted">Shared users can open and edit this document. Only the owner can grant access or delete it.</p>
+<div id="accessList" class="muted"></div></div>
+
+<div class="panel row"><button class="secondary" id="exportBtn">Download .txt</button><button class="danger" id="deleteBtn">Delete document</button>
+<span id="actionMsg" class="status"></span><span class="muted">Changes save automatically to this browser (localStorage) and reopen after refresh.</span></div>
+</section></main>
+<script>
+"use strict";
+const USERS=[
+ {id:"muhib",name:"Muhib Ur Rehman",email:"muhiburrehman5757@gmail.com"},
+ {id:"sara",name:"Sara Khan",email:"sara@example.com"},
+ {id:"ali",name:"Ali Ahmed",email:"ali@example.com"}
+];
+const KEY="ajaia-docs-v1";
+const seed=()=>({currentUserId:"muhib",docs:[
+ {id:"doc-welcome",title:"Welcome to Ajaia Docs",ownerId:"muhib",sharedWith:["sara"],content:"<h1>Welcome</h1><p>This document is <b>owned by Muhib</b> and shared with Sara. Switch the signed-in user above to verify access control.</p><ul><li>Rich text formatting</li><li>Autosave and reopen</li><li>Sharing by grant</li><li>.txt / .md import</li></ul>",updatedAt:Date.now()},
+ {id:"doc-shared",title:"Shared planning notes",ownerId:"sara",sharedWith:["muhib"],content:"<h2>Planning notes</h2><p>Sara owns this document and granted Muhib access.</p>",updatedAt:Date.now()-1000}
+]});
+let state;
+try{state=JSON.parse(localStorage.getItem(KEY))||seed()}catch{state=seed()}
+let activeId=null,saveTimer=null;
+const $=id=>document.getElementById(id);
+const userById=id=>USERS.find(u=>u.id===id);
+const canAccess=(doc,uid)=>doc.ownerId===uid||doc.sharedWith.includes(uid);
+const visibleDocs=()=>state.docs.filter(d=>canAccess(d,state.currentUserId)).sort((a,b)=>b.updatedAt-a.updatedAt);
+const activeDoc=()=>state.docs.find(d=>d.id===activeId&&canAccess(d,state.currentUserId));
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){console.warn("localStorage unavailable",e)}}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function markdownToHtml(text){
+ return text.split(/\r?\n/).map(line=>{
+  if(/^#\s+/.test(line))return "<h1>"+escapeHtml(line.replace(/^#\s+/,""))+"</h1>";
+  if(/^##\s+/.test(line))return "<h2>"+escapeHtml(line.replace(/^##\s+/,""))+"</h2>";
+  if(/^[-*]\s+/.test(line))return "<ul><li>"+escapeHtml(line.replace(/^[-*]\s+/,""))+"</li></ul>";
+  return line.trim()?"<p>"+escapeHtml(line)+"</p>":"";
+ }).join("");
+}
+function validateImport(file){
+ if(!file)return "Please choose a file.";
+ if(!/\.(txt|md)$/i.test(file.name))return "Only .txt and .md files are supported.";
+ if(file.size===0)return "That file is empty.";
+ if(file.size>1024*1024)return "File is too large. Maximum size is 1 MB.";
+ return "";
+}
+function renderUsers(){
+ $("userSelect").innerHTML=USERS.map(u=>`<option value="${u.id}">${u.name}</option>`).join("");
+ $("userSelect").value=state.currentUserId;
+ const av=document.querySelector(".signedin .avatar");
+ if(av)av.textContent=(userById(state.currentUserId)?.name||"?").split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase();
+}
+function render(force=false){
+ renderUsers();
+ const docs=visibleDocs();
+ if(!activeDoc())activeId=docs[0]?.id||null;
+ $("docList").innerHTML=docs.length?docs.map(d=>`<div class="doc ${d.id===activeId?"active":""}" data-id="${d.id}" tabindex="0">
+   <b>${escapeHtml(d.title||"Untitled document")}</b>
+   <div class="meta"><span class="badge ${d.ownerId===state.currentUserId?"owner":""}">${d.ownerId===state.currentUserId?"Owner":"Shared with you"}</span>
+   · Owner: ${escapeHtml(userById(d.ownerId)?.name||"Unknown")}</div>
+   <div class="meta">Updated ${new Date(d.updatedAt).toLocaleString()}</div></div>`).join("")
+  :'<p class="muted">No documents available for this user.</p>';
+ document.querySelectorAll(".doc").forEach(el=>el.onclick=()=>{activeId=el.dataset.id;render(true)});
+ const doc=activeDoc();
+ const disabled=!doc;
+ $("title").disabled=disabled;$("editor").contentEditable=String(!disabled);
+ $("shareBtn").disabled=disabled||doc.ownerId!==state.currentUserId;
+ $("deleteBtn").disabled=disabled||doc.ownerId!==state.currentUserId;
+ if(!doc){$("title").value="";$("editor").innerHTML="";$("accessBadge").textContent="No access";return}
+ if(force||document.activeElement!==$("title"))$("title").value=doc.title;
+ if(force||document.activeElement!==$("editor"))$("editor").innerHTML=doc.content;
+ $("accessBadge").textContent=doc.ownerId===state.currentUserId?"Owner":"Shared";
+ $("accessBadge").className="badge"+(doc.ownerId===state.currentUserId?" owner":"");
+ $("shareHint").textContent=doc.ownerId===state.currentUserId?"You own this document and can grant access.":"Only the owner can grant access.";
+ const candidates=USERS.filter(u=>u.id!==doc.ownerId&&!doc.sharedWith.includes(u.id));
+ $("shareUser").innerHTML=candidates.length?candidates.map(u=>`<option value="${u.id}">${u.name} (${u.email})</option>`).join(""):'<option value="">Everyone already has access</option>';
+ $("accessList").innerHTML="<b>Access:</b> "+[doc.ownerId,...doc.sharedWith].map(id=>escapeHtml(userById(id)?.name||id)+(id===doc.ownerId?" (owner)":"")).join(", ");
+}
+function scheduleSave(){
+ const doc=activeDoc();if(!doc)return;
+ $("saveStatus").textContent="Saving…";
+ clearTimeout(saveTimer);
+ saveTimer=setTimeout(()=>{
+   doc.title=$("title").value.trim()||"Untitled document";
+   doc.content=$("editor").innerHTML;
+   doc.updatedAt=Date.now();persist();$("saveStatus").textContent="Saved "+new Date().toLocaleTimeString();render();
+ },350);
+}
+$("userSelect").onchange=e=>{state.currentUserId=e.target.value;activeId=null;persist();render(true)};
+$("title").addEventListener("input",scheduleSave);
+$("editor").addEventListener("input",scheduleSave);
+document.querySelectorAll("[data-cmd]").forEach(b=>b.onclick=()=>{document.execCommand(b.dataset.cmd,false,null);$("editor").focus();scheduleSave()});
+document.querySelectorAll("[data-block]").forEach(b=>b.onclick=()=>{document.execCommand("formatBlock",false,b.dataset.block);$("editor").focus();scheduleSave()});
+$("newDoc").onclick=()=>{
+ const doc={id:"doc-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),title:"Untitled document",ownerId:state.currentUserId,sharedWith:[],content:"<p></p>",updatedAt:Date.now()};
+ state.docs.unshift(doc);activeId=doc.id;persist();render(true);$("title").focus();$("title").select();
+};
+$("shareBtn").onclick=()=>{
+ const doc=activeDoc(),uid=$("shareUser").value;
+ if(!doc||doc.ownerId!==state.currentUserId||!uid)return;
+ if(!doc.sharedWith.includes(uid))doc.sharedWith.push(uid);
+ doc.updatedAt=Date.now();persist();$("shareMsg").textContent="Access granted to "+userById(uid).name+".";render();
+};
+let deleteArmedId=null,deleteTimer=null;
+$("deleteBtn").onclick=()=>{
+ const doc=activeDoc();if(!doc||doc.ownerId!==state.currentUserId)return;
+ if(deleteArmedId!==doc.id){
+   deleteArmedId=doc.id;$("deleteBtn").textContent="Click again to confirm delete";
+   $("actionMsg").textContent="Press delete again to permanently delete \u201c"+doc.title+"\u201d.";
+   clearTimeout(deleteTimer);deleteTimer=setTimeout(()=>{deleteArmedId=null;$("deleteBtn").textContent="Delete document";$("actionMsg").textContent=""},5000);
+   return;
+ }
+ clearTimeout(deleteTimer);deleteArmedId=null;$("deleteBtn").textContent="Delete document";
+ state.docs=state.docs.filter(d=>d.id!==doc.id);activeId=null;persist();render(true);
+ $("actionMsg").textContent="Document deleted.";
+};
+async function copyTextFallback(text){
+ // Clipboard API first; legacy textarea path for restricted previews.
+ try{
+   if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text);return true}
+ }catch(e){console.warn("Clipboard API unavailable",e)}
+ try{
+   const ta=document.createElement("textarea");ta.value=text;ta.setAttribute("readonly","");
+   ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);
+   ta.select();const ok=document.execCommand("copy");ta.remove();return ok;
+ }catch(e){console.warn("Copy fallback failed",e);return false}
+}
+function showDownloadFallback(filename,text,url){
+ // Some sandboxed previews silently block blob downloads. Always leave a
+ // visible, user-clickable escape hatch: open the text in a new tab, or copy it.
+ const msg=$("actionMsg");msg.textContent="";
+ const label=document.createElement("span");
+ label.textContent="Download started: "+filename+". If nothing downloaded, your preview may block downloads — ";
+ msg.appendChild(label);
+ const open=document.createElement("a");
+ open.href=url;open.target="_blank";open.rel="noopener noreferrer";
+ open.textContent="Open text copy in new tab";
+ msg.appendChild(open);
+ const copy=document.createElement("button");
+ copy.type="button";copy.className="secondary";copy.textContent="Copy text";
+ copy.onclick=async()=>{
+   const ok=await copyTextFallback(text);
+   label.textContent=ok?"Document text copied to clipboard. ":"Copy was blocked by this preview. Use \u201cOpen text copy in new tab\u201d and save from there. ";
+ };
+ msg.appendChild(copy);
+}
+$("exportBtn").onclick=()=>{
+ const doc=activeDoc();if(!doc)return;
+ const text=($("title").value.trim()||doc.title||"Untitled document")+"\n\n"+($("editor").innerText||"").trim()+"\n";
+ const filename=((doc.title||"document").replace(/[^a-z0-9 _-]/gi,"").trim()||"document")+".txt";
+ let url="";
+ try{
+   const blob=new Blob([text],{type:"text/plain;charset=utf-8"});
+   url=URL.createObjectURL(blob);
+   const a=document.createElement("a");a.href=url;a.download=filename;a.style.display="none";
+   document.body.appendChild(a);a.click();a.remove();
+   // Keep the URL alive so the fallback link below stays usable;
+   // revoking immediately can cancel downloads in some browsers/previews.
+   setTimeout(()=>URL.revokeObjectURL(url),60000);
+ }catch(e){
+   console.warn("Blob download unavailable, using data URI fallback",e);
+   url="data:text/plain;charset=utf-8,"+encodeURIComponent(text);
+ }
+ showDownloadFallback(filename,text,url);
+};
+function readFileText(file){
+ return new Promise((resolve,reject)=>{
+   if(file.text){file.text().then(resolve,reject);return}
+   const r=new FileReader();r.onload=()=>resolve(String(r.result||""));r.onerror=()=>reject(r.error);r.readAsText(file);
+ });
+}
+$("fileInput").addEventListener("change",async e=>{
+ const file=e.target.files&&e.target.files[0];
+ const msg=$("importMsg");
+ try{
+   const err=validateImport(file);
+   if(err){msg.className="error";msg.textContent=err;return}
+   msg.className="status";msg.textContent="Importing "+file.name+"\u2026";
+   const text=await readFileText(file);
+   if(!text.trim()){msg.className="error";msg.textContent="That file has no readable text.";return}
+   const title=file.name.replace(/\.(txt|md)$/i,"").trim()||"Imported document";
+   const content=/\.md$/i.test(file.name)?markdownToHtml(text)
+     :text.split(/\r?\n/).map(l=>l.trim()?"<p>"+escapeHtml(l)+"</p>":"").join("");
+   const doc={id:"doc-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),title,ownerId:state.currentUserId,sharedWith:[],content,updatedAt:Date.now()};
+   state.docs.unshift(doc);activeId=doc.id;persist();
+   if(document.activeElement)document.activeElement.blur();
+   render(true);
+   msg.className="status";msg.textContent="Imported successfully: "+title;
+ }catch(err){
+   console.error(err);msg.className="error";msg.textContent="Import failed. Please try a .txt or .md file again.";
+ }finally{e.target.value=""}
+});
+persist();render(true);
+</script></body></html>
